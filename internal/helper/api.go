@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 	"time"
@@ -147,6 +148,13 @@ func (a *API) guard(r *http.Request, h func(*http.Request) (any, error)) (any, e
 	}
 	if origin := r.Header.Get("Origin"); origin != "" && a.origin != "" && origin != a.origin {
 		return nil, refuse(http.StatusForbidden, "Cross-origin request refused.")
+	}
+	// Only on the origin's own host: the same server may also be reachable under other names (a
+	// host for something else), whose sessions must not reach the helper even with no Origin header.
+	if a.origin != "" {
+		if u, err := url.Parse(a.origin); err == nil && u.Host != "" && !strings.EqualFold(r.Host, u.Host) {
+			return nil, refuse(http.StatusNotFound, "Not here.")
+		}
 	}
 	return h(r)
 }

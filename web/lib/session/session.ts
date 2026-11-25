@@ -21,6 +21,10 @@ export type UiConfiguration = {
   readonly plugins?: readonly string[];
   /** The helper API (/ui/api/) is on: CLI secrets and robot accounts. */
   readonly helper?: boolean;
+  /** Where workload grants and share requests are managed (pulp-workloads), on a host of its own. */
+  readonly workloadsOrigin?: string;
+  /** Issuers offered when granting a workload. */
+  readonly workloadIssuers?: readonly { readonly label: string; readonly issuer: string }[];
 };
 
 export type Session = {
@@ -32,6 +36,8 @@ export type Session = {
   readonly plugins: readonly Plugin[];
   /** Where Pulp serves content, for the usage snippets. */
   readonly contentOrigin: string;
+  /** This page is on the workloads host: only workload grants and share requests are here. */
+  readonly workloadsHost: boolean;
 };
 
 const returnPathKey = "pulp_nextui_return_path";
@@ -58,11 +64,15 @@ export const startSession = async (): Promise<Session> => {
     }),
   ]);
   const components = new Set(status.versions.map((version) => version.component));
+  const workloadsHost =
+    Boolean(configuration.workloadsOrigin) &&
+    window.location.origin === configuration.workloadsOrigin?.replace(/\/+$/, "");
   return {
+    workloadsHost,
     configuration,
     status,
     user,
-    plugins: plugins.filter(
+    plugins: workloadsHost ? [] : plugins.filter(
       (plugin) =>
         components.has(plugin.component) && (!configuration.plugins || configuration.plugins.includes(plugin.key)),
     ),

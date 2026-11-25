@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { RefreshButton } from "@/components/layout/refresh-button";
 import { useSession } from "@/components/session/session-context";
 import { TaskRow, taskColumns } from "@/components/tasks/task-row";
+import { WorkloadGrants } from "@/components/workloads/workload-grants";
 import { ErrorText } from "@/components/ui/error-text";
 import { Icon } from "@/components/ui/icon";
 import { get, list } from "@/lib/api/http";
@@ -153,6 +154,11 @@ const StatusPanel = () => {
 };
 
 export const Overview = () => {
+  const { workloadsHost } = useSession();
+  return workloadsHost ? <WorkloadGrants /> : <MainOverview />;
+};
+
+const MainOverview = () => {
   const { plugins, user } = useSession();
   const tasks = useList<Task>("tasks/", { ordering: "-pulp_created" }, 8);
   return (

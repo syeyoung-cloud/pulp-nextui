@@ -270,7 +270,7 @@ func (h *harness) call(t *testing.T, method, path, session string, body any, hea
 		b, _ := json.Marshal(body)
 		reader = strings.NewReader(string(b))
 	}
-	r := httptest.NewRequest(method, path, reader)
+	r := httptest.NewRequest(method, "https://pulp.example.org"+path, reader)
 	r.Header.Set("X-Requested-With", "XMLHttpRequest")
 	r.Header.Set("Origin", "https://pulp.example.org")
 	for k, v := range headers {
@@ -303,6 +303,18 @@ func TestRequestsFromOtherSitesAreRefused(t *testing.T) {
 	}
 	if h.pulp.users["alice"].password != "" {
 		t.Error("a refused request changed alice's password")
+	}
+}
+
+func TestHelperOnlyOnItsOwnHost(t *testing.T) {
+	h := newHarness(t)
+	r := httptest.NewRequest("GET", "https://access.example.org/ui/api/robots?repository="+repoA, nil)
+	r.Header.Set("X-Requested-With", "XMLHttpRequest")
+	r.AddCookie(&http.Cookie{Name: "sessionid", Value: "s-alice"})
+	w := httptest.NewRecorder()
+	h.handler.ServeHTTP(w, r)
+	if w.Code != 404 {
+		t.Errorf("helper on another host: %d, want 404", w.Code)
 	}
 }
 

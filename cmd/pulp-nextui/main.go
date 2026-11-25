@@ -7,6 +7,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -35,6 +36,15 @@ func main() {
 	flag.StringVar(&cfg.APIBase, "api-base", "/pulp/api/v3/", "path of Pulp's REST API on this origin")
 	flag.StringVar(&cfg.LoginURL, "login-url", "", "where \"Sign in\" sends the browser: Pulp's login entry, e.g. its social-auth OIDC URL (required)")
 	flag.StringVar(&cfg.LoginProvider, "login-provider", "", "the sign-in provider's name for the button, e.g. \"Keycloak\" (empty: \"Sign in\")")
+	flag.StringVar(&cfg.WorkloadsOrigin, "workloads-origin", "", "origin where workload grants and share requests are managed (pulp-workloads), e.g. https://pulp-access.example.org; the UI there shows only those")
+	flag.Func("workload-issuer", "an issuer offered when granting a workload, as label=URL (repeat the flag)", func(v string) error {
+		label, issuer, ok := strings.Cut(v, "=")
+		if !ok || strings.TrimSpace(label) == "" || strings.TrimSpace(issuer) == "" {
+			return fmt.Errorf("want label=URL")
+		}
+		cfg.WorkloadIssuers = append(cfg.WorkloadIssuers, web.WorkloadIssuer{Label: strings.TrimSpace(label), Issuer: strings.TrimSpace(issuer)})
+		return nil
+	})
 	flag.Func("plugins", "content types to show, comma-separated: python,npm,maven,container (default: all that Pulp has)", func(v string) error {
 		for _, p := range strings.Split(v, ",") {
 			if p = strings.TrimSpace(p); p != "" {
