@@ -16,7 +16,7 @@ const SectionTitle = ({ children }: { readonly children: string }) => (
 );
 
 export const Sidebar = () => {
-  const { configuration, plugins, workloadsHost } = useSession();
+  const { configuration, plugins } = useSession();
   const { mobileOpen, setMobileOpen } = useSidebar();
 
   return (
@@ -41,63 +41,46 @@ export const Sidebar = () => {
         </div>
 
         <nav aria-label="Sections" className="scrollbar-thin flex-1 overflow-y-auto px-2 pb-4">
-          {workloadsHost ? (
-            <div className="flex flex-col gap-px">
+          <div className="flex flex-col gap-px">
+            <SidebarLink href="/" exact icon={<Icon name="home" size={15} />}>
+              Overview
+            </SidebarLink>
+            <SidebarLink href="/tasks" icon={<Icon name="activity" size={15} />}>
+              Tasks
+            </SidebarLink>
+          </div>
+          {plugins.length > 0 ? (
+            <>
+              <SectionTitle>Content</SectionTitle>
+              <div className="flex flex-col gap-px">
+                {plugins.map((plugin) => (
+                  <SidebarLink key={plugin.key} href={`/${plugin.key}`} icon={<Icon name={plugin.icon} size={15} />}>
+                    {plugin.label}
+                  </SidebarLink>
+                ))}
+              </div>
+            </>
+          ) : null}
+          <SectionTitle>Access</SectionTitle>
+          <div className="flex flex-col gap-px">
+            <SidebarLink href="/account" icon={<Icon name="key" size={15} />}>
+              CLI secret
+            </SidebarLink>
+            {configuration.workloads ? (
               <SidebarLink href="/workloads" icon={<Icon name="server" size={15} />}>
                 Workloads
               </SidebarLink>
-            </div>
-          ) : (
-            <>
-              <div className="flex flex-col gap-px">
-                <SidebarLink href="/" exact icon={<Icon name="home" size={15} />}>
-                  Overview
-                </SidebarLink>
-                <SidebarLink href="/tasks" icon={<Icon name="activity" size={15} />}>
-                  Tasks
-                </SidebarLink>
-              </div>
-              {plugins.length > 0 ? (
-                <>
-                  <SectionTitle>Content</SectionTitle>
-                  <div className="flex flex-col gap-px">
-                    {plugins.map((plugin) => (
-                      <SidebarLink key={plugin.key} href={`/${plugin.key}`} icon={<Icon name={plugin.icon} size={15} />}>
-                        {plugin.label}
-                      </SidebarLink>
-                    ))}
-                  </div>
-                </>
-              ) : null}
-              <SectionTitle>Access</SectionTitle>
-              <div className="flex flex-col gap-px">
-                <SidebarLink href="/account" icon={<Icon name="key" size={15} />}>
-                  CLI secret
-                </SidebarLink>
-                {configuration.workloadsOrigin ? (
-                  <a
-                    href={`${configuration.workloadsOrigin.replace(/\/+$/, "")}/ui/workloads/`}
-                    className="group/link flex h-7 items-center gap-2 rounded-md pl-2 pr-2 text-[13px] text-foreground-secondary transition-colors hover:bg-background-tertiary hover:text-foreground"
-                  >
-                    <span className="flex w-4 shrink-0 items-center justify-center text-foreground-tertiary">
-                      <Icon name="server" size={15} />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">Workloads</span>
-                    <Icon name="external" size={12} className="text-foreground-quaternary" />
-                  </a>
-                ) : null}
-                <SidebarLink href="/access/users" icon={<Icon name="user" size={15} />}>
-                  Users
-                </SidebarLink>
-                <SidebarLink href="/access/groups" icon={<Icon name="users" size={15} />}>
-                  Groups
-                </SidebarLink>
-                <SidebarLink href="/access/roles" icon={<Icon name="shield" size={15} />}>
-                  Roles
-                </SidebarLink>
-              </div>
-            </>
-          )}
+            ) : null}
+            <SidebarLink href="/access/users" icon={<Icon name="user" size={15} />}>
+              Users
+            </SidebarLink>
+            <SidebarLink href="/access/groups" icon={<Icon name="users" size={15} />}>
+              Groups
+            </SidebarLink>
+            <SidebarLink href="/access/roles" icon={<Icon name="shield" size={15} />}>
+              Roles
+            </SidebarLink>
+          </div>
         </nav>
 
         <div className="flex h-12 items-center gap-1 border-t border-border px-2 md:h-11">

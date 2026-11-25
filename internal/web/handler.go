@@ -36,9 +36,8 @@ type Config struct {
 	Plugins []string `json:"plugins,omitempty"`
 	// Helper says the helper API (/ui/api/) is on: CLI secrets and robot accounts.
 	Helper bool `json:"helper"`
-	// WorkloadsOrigin is where workload grants and share requests are managed (pulp-workloads), on a
-	// host of its own; the UI served there shows only those. Empty: no workloads pages.
-	WorkloadsOrigin string `json:"workloadsOrigin,omitempty"`
+	// Workloads turns on the pages for workload grants and share requests (pulp-workloads).
+	Workloads bool `json:"workloads,omitempty"`
 	// WorkloadIssuers are offered when a member grants a workload: the issuers Pulp takes tokens from.
 	WorkloadIssuers []WorkloadIssuer `json:"workloadIssuers,omitempty"`
 }

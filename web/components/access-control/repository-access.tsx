@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "@/components/session/session-context";
+import { TextLink } from "@/components/ui/text-link";
 import type { Repository } from "@/lib/api/types";
 import type { Plugin } from "@/lib/plugins";
 
@@ -26,6 +27,15 @@ export const RepositoryAccess = ({
         onChanged={({ message, result }) => onChanged(message, result)}
       />
       {configuration.helper ? <RobotAccounts plugin={plugin} repository={repository.pulp_href} /> : null}
+      {configuration.workloads ? (
+        <section className="flex flex-col gap-1">
+          <h2 className="text-[13px] font-medium text-foreground">Workloads</h2>
+          <p className="text-xs text-foreground-tertiary">
+            Containers and CI jobs can use this repository with their own OIDC token, no secret stored, under grants
+            to their exact issuer and subject. See and make them on the <TextLink href="/workloads">Workloads</TextLink> page.
+          </p>
+        </section>
+      ) : null}
     </div>
   );
 };
