@@ -16,8 +16,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/cyoung06/pulp-nextui/internal/helper"
-	"github.com/cyoung06/pulp-nextui/internal/web"
+	"github.com/syeyoung-cloud/pulp-nextui/internal/helper"
+	"github.com/syeyoung-cloud/pulp-nextui/internal/web"
 )
 
 var version = "dev"

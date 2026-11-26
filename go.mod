@@ -1,3 +1,3 @@
-module github.com/cyoung06/pulp-nextui
+module github.com/syeyoung-cloud/pulp-nextui
 
 go 1.22
